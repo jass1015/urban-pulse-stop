@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>URBAN PULSE · Select Route</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a4b5c;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        /* ========== GLOBAL HIGH CONTRAST STYLES ========== */
+        body.high-contrast-mode {
+            background: black !important;
+        }
+        
+        body.high-contrast-mode .container {
+            background: #1a1a1a !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .back-btn {
+            background: black !important;
+            border-color: yellow !important;
+            color: yellow !important;
+        }
+        
+        body.high-contrast-mode .page-title {
+            color: yellow !important;
+            text-shadow: 2px 2px 0 black !important;
+        }
+        
+        body.high-contrast-mode .arrow-btn {
+            background: black !important;
+            border-color: yellow !important;
+            color: yellow !important;
+        }
+        
+        body.high-contrast-mode .dial-container {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .route-number {
+            color: yellow !important;
+            text-shadow: 0 0 30px yellow !important;
+        }
+        
+        body.high-contrast-mode .rotating-indicator {
+            background: yellow !important;
+        }
+        
+        body.high-contrast-mode .route-name {
+            color: yellow !important;
+            text-shadow: 2px 2px 0 black !important;
+        }
+        
+        body.high-contrast-mode .destination {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .timing-item {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .timing-value {
+            color: yellow !important;
+        }
+        
+        body.high-contrast-mode .timing-label {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .speaker-btn {
+            background: black !important;
+            border-color: yellow !important;
+            color: yellow !important;
+        }
+        
+        body.high-contrast-mode .toggle-container {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .toggle-label {
+            color: yellow !important;
+            text-shadow: 1px 1px 0 black !important;
+        }
+        
+        body.high-contrast-mode .toggle-switch {
+            background: #333 !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .toggle-switch.active {
+            background: yellow !important;
+        }
+        
+        body.high-contrast-mode .toggle-switch.active .toggle-knob {
+            background: black !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            height: 90vh;
+            background: #1e5a6d;
+            border-radius: 50px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 40px #052d36;
+            border: 2px solid #7fd1e0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: #0f4a59;
+            border: 3px solid #ffb347;
+            border-radius: 60px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 6px 0 #052d36;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.1s;
+        }
+
+        .back-btn:hover {
+            background: #145f72;
+        }
+
+        .back-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #052d36;
+        }
+
+        .page-title {
+            color: white;
+            font-size: 42px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0 #052d36;
+            transition: all 0.3s;
+        }
+
+        /* MAIN CONTENT - FLEXIBLE */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* DIAL AREA */
+        .dial-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .arrow-btn {
+            background: #0f4a59;
+            border: 4px solid #ffb347;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            box-shadow: 0 8px 0 #052d36;
+            cursor: pointer;
+            transition: all 0.1s;
+            user-select: none;
+        }
+
+        .arrow-btn:hover {
+            background: #145f72;
+            transform: scale(1.05);
+        }
+
+        .arrow-btn:active {
+            transform: translateY(8px) scale(1.05);
+            box-shadow: 0 0px 0 #052d36;
+        }
+
+        .dial-container {
+            width: 400px;
+            aspect-ratio: 1;
+            background: #0f4a59;
+            border-radius: 50%;
+            border: 8px solid #ffb347;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 30px #052d36, inset 0 0 40px #7fd1e0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .route-number {
+            font-size: 120px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 30px #ffb347;
+            transition: all 0.3s;
+        }
+
+        .rotating-indicator {
+            width: 25px;
+            height: 25px;
+            background: #ffb347;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            animation: spin 2s linear infinite;
+            transition: background 0.3s;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg) translateX(15px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(15px) rotate(-360deg); }
+        }
+
+        /* ROUTE INFO */
+        .route-info {
+            text-align: center;
+            margin: 30px 0 20px;
+        }
+
+        .route-name {
+            color: white;
+            font-size: 40px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-shadow: 3px 3px 0 #052d36;
+            transition: all 0.3s;
+        }
+
+        .destination {
+            color: #c4e6f0;
+            font-size: 24px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        /* TIMINGS */
+        .timings {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .timing-item {
+            background: #0f4a59;
+            border-radius: 60px;
+            padding: 20px 40px;
+            border: 3px solid #5f9ea0;
+            box-shadow: 0 8px 12px #052d36;
+            text-align: center;
+            min-width: 140px;
+            transition: all 0.3s;
+        }
+
+        .timing-value {
+            color: #9eff9e;
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 1;
+            transition: all 0.3s;
+        }
+
+        .timing-label {
+            color: #c4e6f0;
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+
+        /* SPEAKER BUTTON */
+        .speaker-btn {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0b3b48;
+            border: 4px solid #ffb86b;
+            border-radius: 50%;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: white;
+            box-shadow: 0 8px 0 #052d36;
+            cursor: pointer;
+            transition: all 0.1s;
+            z-index: 10;
+        }
+
+        .speaker-btn:hover {
+            background: #125569;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .speaker-btn:active {
+            transform: translateY(-42%) scale(1.05);
+            box-shadow: 0 2px 0 #052d36;
+        }
+
+        /* TOGGLE SECTION */
+        .toggle-section {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .toggle-container {
+            background: #0f4a59;
+            border-radius: 80px;
+            padding: 25px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 3px solid #ffb347;
+            box-shadow: 0 10px 15px #052d36;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-label {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #052d36;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch {
+            width: 100px;
+            height: 50px;
+            background: #1e5a6d;
+            border-radius: 50px;
+            border: 3px solid #ffb347;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+            pointer-events: none; /* clicks handled by container */
+        }
+
+        .toggle-switch.active {
+            background: #4caf50;
+        }
+
+        .toggle-knob {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px black;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            left: calc(100% - 47px);
+        }
+
+        /* MOBILE STYLES */
+        @media (max-width: 900px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                height: 98vh;
+                border-radius: 30px;
+            }
+
+            .header {
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+
+            .back-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 28px;
+                border-width: 2px;
+            }
+
+            .page-title {
+                font-size: 24px;
+                letter-spacing: 1px;
+                text-shadow: 2px 2px 0 #052d36;
+            }
+
+            .main-content {
+                justify-content: flex-start;
+            }
+
+            .dial-area {
+                gap: 10px;
+                margin: 5px 0;
+            }
+
+            .arrow-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 35px;
+                border-width: 3px;
+                box-shadow: 0 5px 0 #052d36;
+            }
+
+            .dial-container {
+                width: 55vw;
+                max-width: 280px;
+                border-width: 4px;
+            }
+
+            .route-number {
+                font-size: clamp(45px, 10vw, 80px);
+            }
+
+            .rotating-indicator {
+                width: 12px;
+                height: 12px;
+                top: 8px;
+                right: 8px;
+            }
+
+            .route-info {
+                margin: 15px 0 10px;
+            }
+
+            .route-name {
+                font-size: 24px;
+                margin-bottom: 4px;
+            }
+
+            .destination {
+                font-size: 16px;
+            }
+
+            .timings {
+                gap: 10px;
+                margin: 10px 0;
+                flex-wrap: wrap;
+            }
+
+            .timing-item {
+                padding: 10px 15px;
+                min-width: 70px;
+                border-width: 2px;
+            }
+
+            .timing-value {
+                font-size: 24px;
+            }
+
+            .timing-label {
+                font-size: 12px;
+            }
+
+            .speaker-btn {
+                position: fixed;
+                bottom: 100px;
+                right: 15px;
+                top: auto;
+                transform: none;
+                width: 60px;
+                height: 60px;
+                font-size: 32px;
+                border-width: 3px;
+                box-shadow: 0 5px 0 #052d36;
+            }
+
+            .speaker-btn:active {
+                transform: translateY(5px);
+            }
+
+            .speaker-btn:hover {
+                transform: none;
+            }
+
+            .toggle-section {
+                padding-top: 5px;
+            }
+
+            .toggle-container {
+                padding: 12px 18px;
+                border-width: 2px;
+            }
+
+            .toggle-label {
+                font-size: 16px;
+                text-shadow: 1px 1px 0 #052d36;
+            }
+
+            .toggle-switch {
+                width: 70px;
+                height: 36px;
+                border-width: 2px;
+            }
+
+            .toggle-knob {
+                width: 32px;
+                height: 32px;
+                top: 2px;
+                left: 2px;
+            }
+
+            .toggle-switch.active .toggle-knob {
+                left: calc(100% - 34px);
+            }
+        }
+
+        /* TABLET FIXES */
+        @media (min-width: 601px) and (max-width: 900px) {
+            .dial-container {
+                width: 280px;
+            }
+            
+            .timing-item {
+                padding: 12px 25px;
+            }
+            
+            .speaker-btn {
+                bottom: 120px;
+            }
+        }
+
+        /* ALL TEXT BOLD */
+        .page-title, .route-number, .route-name, .destination, .timing-value, .timing-label, .toggle-label {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <a href="landing.html" class="back-btn" id="realBackBtn">←</a>
+            <div class="page-title">Select Your Route</div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- DIAL AREA -->
+            <div class="dial-area">
+                <div class="arrow-btn" id="prevRoute" aria-label="previous route">←</div>
+                
+                <div class="dial-container">
+                    <div class="rotating-indicator"></div>
+                    <div class="route-number" id="routeNum">45B</div>
+                </div>
+                
+                <div class="arrow-btn" id="nextRoute" aria-label="next route">→</div>
+            </div>
+
+            <!-- ROUTE INFO -->
+            <div class="route-info">
+                <div class="route-name" id="routeName">Kathipara - Broadway</div>
+                <div class="destination" id="destination">Via T.Nagar</div>
+            </div>
+
+            <!-- TIMINGS -->
+            <div class="timings">
+                <div class="timing-item">
+                    <div class="timing-value" id="time1">06</div>
+                    <div class="timing-label">MIN</div>
+                </div>
+                <div class="timing-item">
+                    <div class="timing-value" id="time2">18</div>
+                    <div class="timing-label">MIN</div>
+                </div>
+                <div class="timing-item">
+                    <div class="timing-value" id="time3">32</div>
+                    <div class="timing-label">MIN</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPEAKER BUTTON -->
+        <div class="speaker-btn" id="speakerBtn" aria-label="announce next bus">🔊</div>
+
+        <!-- TOGGLE SECTION -->
+        <div class="toggle-section">
+            <div class="toggle-container" id="toggleContainer">
+                <span class="toggle-label">ACTIVATE ARRIVAL ALERT</span>
+                <div class="toggle-switch" id="toggleSwitch">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // GLOBAL ACCESSIBILITY MANAGER
+            // This code applies settings from localStorage
+            // ============================================
+            
+            function applyAccessibilitySettings() {
+                const highContrast = localStorage.getItem('highContrast') === 'true';
+                const autoAudio = localStorage.getItem('autoAudio') === 'true';
+                const vibrationAlert = localStorage.getItem('vibrationAlert') === 'true';
+                
+                // Apply high contrast to body
+                if (highContrast) {
+                    document.body.classList.add('high-contrast-mode');
+                } else {
+                    document.body.classList.remove('high-contrast-mode');
+                }
+                
+                // Store settings as data attributes
+                document.body.setAttribute('data-audio-mode', autoAudio ? 'on' : 'off');
+                document.body.setAttribute('data-vibration-mode', vibrationAlert ? 'on' : 'off');
+                
+                console.log('Accessibility applied - High Contrast:', highContrast);
+            }
+            
+            // Apply settings immediately
+            applyAccessibilitySettings();
+            
+            // Listen for changes from other tabs
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'highContrast' || e.key === 'autoAudio' || e.key === 'vibrationAlert') {
+                    applyAccessibilitySettings();
+                }
+            });
+            
+            // ============================================
+            // ROUTE SELECTION FUNCTIONALITY
+            // ============================================
+            
+            // Route database
+            const routes = [
+                { num: '45B', name: 'Kathipara - Broadway', dest: 'Via T.Nagar', times: ['06', '18', '32'] },
+                { num: '29K', name: 'T.Nagar - Beach', dest: 'Via Saidapet', times: ['02', '14', '28'] },
+                { num: '12M', name: 'Adyar - Central', dest: 'Via Mylapore', times: ['12', '24', '41'] },
+                { num: '5C', name: 'Beach - Tambaram', dest: 'Via Airport', times: ['09', '21', '37'] }
+            ];
+
+            let currentRoute = 0;
+
+            // DOM elements
+            const routeNumEl = document.getElementById('routeNum');
+            const routeNameEl = document.getElementById('routeName');
+            const destinationEl = document.getElementById('destination');
+            const time1El = document.getElementById('time1');
+            const time2El = document.getElementById('time2');
+            const time3El = document.getElementById('time3');
+            const prevBtn = document.getElementById('prevRoute');
+            const nextBtn = document.getElementById('nextRoute');
+            const speakerBtn = document.getElementById('speakerBtn');
+            const toggleContainer = document.getElementById('toggleContainer');
+            const toggleSwitch = document.getElementById('toggleSwitch');
+            const backBtn = document.getElementById('realBackBtn');
+
+            // Update UI based on currentRoute index
+            function updateRoute() {
+                const route = routes[currentRoute];
+                routeNumEl.textContent = route.num;
+                routeNameEl.textContent = route.name;
+                destinationEl.textContent = route.dest;
+                time1El.textContent = route.times[0];
+                time2El.textContent = route.times[1];
+                time3El.textContent = route.times[2];
+                
+                // Check if audio mode is on and announce
+                if (localStorage.getItem('autoAudio') === 'true' && 'speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(`Route ${route.num} to ${route.dest}. Next bus in ${route.times[0]} minutes.`);
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            // Event listeners for arrows
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentRoute = (currentRoute - 1 + routes.length) % routes.length;
+                updateRoute();
+            });
+
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentRoute = (currentRoute + 1) % routes.length;
+                updateRoute();
+            });
+
+            // Speaker announcer with vibration support
+            speakerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const route = routes[currentRoute];
+                
+                // Vibration feedback if enabled
+                if (localStorage.getItem('vibrationAlert') === 'true' && 'vibrate' in navigator) {
+                    navigator.vibrate(100);
+                }
+                
+                // Audio announcement
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(`Route ${route.num}. Next bus in ${route.times[0]} minutes.`);
+                    speechSynthesis.speak(utterance);
+                } else {
+                    alert(`🔊 Route ${route.num} - Next bus in ${route.times[0]} minutes`);
+                }
+            });
+
+            // Toggle click with vibration feedback
+            toggleContainer.addEventListener('click', () => {
+                toggleSwitch.classList.add('active');
+                
+                // Vibration feedback if enabled
+                if (localStorage.getItem('vibrationAlert') === 'true' && 'vibrate' in navigator) {
+                    navigator.vibrate([50, 50, 50]); // Triple vibration for success
+                }
+                
+                // Audio feedback if enabled
+                if (localStorage.getItem('autoAudio') === 'true' && 'speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance('Arrival alert activated');
+                    speechSynthesis.speak(utterance);
+                }
+
+                // Store route info in sessionStorage
+                const route = routes[currentRoute];
+                sessionStorage.setItem('selectedRoute', JSON.stringify({
+                    num: route.num,
+                    name: route.name,
+                    dest: route.dest,
+                    times: route.times
+                }));
+
+                // Small delay then redirect
+                setTimeout(() => {
+                    window.location.href = 'eta-alert.html'; 
+                }, 300);
+            });
+
+            // Initialize first route
+            updateRoute();
+            
+            // Test function for debugging
+            window.testContrast = function() {
+                if (document.body.classList.contains('high-contrast-mode')) {
+                    document.body.classList.remove('high-contrast-mode');
+                    localStorage.setItem('highContrast', 'false');
+                } else {
+                    document.body.classList.add('high-contrast-mode');
+                    localStorage.setItem('highContrast', 'true');
+                }
+            };
+            
+            console.log('✅ Route selection page ready');
+            console.log('Current high contrast mode:', localStorage.getItem('highContrast'));
+        })();
+    </script>
+</body>
+</html>

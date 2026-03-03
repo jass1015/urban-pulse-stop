@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN PULSE · ETA Alert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a4b5c;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        /* ========== GLOBAL HIGH CONTRAST STYLES ========== */
+        body.high-contrast-mode {
+            background: black !important;
+        }
+        
+        body.high-contrast-mode .container {
+            background: #1a1a1a !important;
+            border-color: yellow !important;
+            border-width: 4px !important;
+        }
+        
+        body.high-contrast-mode .route-number-small {
+            color: yellow !important;
+            text-shadow: 3px 3px 0 black !important;
+        }
+        
+        body.high-contrast-mode .destination-small {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .timer {
+            color: yellow !important;
+            text-shadow: 0 0 40px yellow, 3px 3px 0 black !important;
+        }
+        
+        body.high-contrast-mode .progress-bar-bg {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .progress-fill {
+            background: yellow !important;
+            box-shadow: 0 0 30px yellow !important;
+        }
+        
+        body.high-contrast-mode .progress-labels {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .glowing-ring {
+            border-color: yellow !important;
+            box-shadow: 0 0 60px yellow !important;
+        }
+        
+        body.high-contrast-mode .ring-inner {
+            background: #333 !important;
+            border: 2px solid yellow !important;
+        }
+        
+        body.high-contrast-mode .alert-text {
+            color: yellow !important;
+        }
+        
+        body.high-contrast-mode .sub-text {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .cancel-btn {
+            background: black !important;
+            border-color: yellow !important;
+            color: yellow !important;
+            box-shadow: 0 8px 0 #333 !important;
+        }
+        
+        body.high-contrast-mode .cancel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #333 !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            min-height: 90vh;
+            background: #1e5a6d;
+            border-radius: 50px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 30px 50px #052d36;
+            border: 3px solid #7fd1e0;
+            transition: all 0.3s;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: left;
+        }
+
+        .route-number-small {
+            color: #ffb347;
+            font-size: clamp(26px, 3vw, 42px);
+            font-weight: 800;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0 #052d36;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+        }
+
+        .destination-small {
+            color: #c4e6f0;
+            font-size: clamp(18px, 2vw, 32px);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+
+        /* MAIN COUNTDOWN */
+        .countdown-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 35px;
+        }
+
+        .timer-container {
+            text-align: center;
+            width: 100%;
+        }
+
+        .timer {
+            font-size: clamp(90px, 12vw, 200px);
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 40px #ffb347, 5px 5px 0 #052d36;
+            font-family: monospace;
+            letter-spacing: 10px;
+            line-height: 1;
+            transition: all 0.3s;
+        }
+
+        /* PROGRESS BAR */
+        .progress-container {
+            width: clamp(250px, 70%, 850px);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 28px;
+            background: #0f4a59;
+            border-radius: 60px;
+            border: 3px solid #7fd1e0;
+            overflow: hidden;
+            box-shadow: inset 0 3px 8px #052d36;
+            transition: all 0.3s;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffc107, #f44336);
+            border-radius: 60px;
+            transition: width 0.3s ease, background 0.3s;
+            box-shadow: 0 0 30px #ffb347;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            color: #c4e6f0;
+            font-weight: 700;
+            font-size: clamp(12px, 1.2vw, 20px);
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        /* AMBIENT AREA */
+        .ambient-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .glowing-ring {
+            width: clamp(90px, 8vw, 160px);
+            height: clamp(90px, 8vw, 160px);
+            border: 6px solid #ffb347;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite ease-in-out;
+            box-shadow: 0 0 60px #ffb347;
+            transition: all 0.3s;
+        }
+
+        .ring-inner {
+            width: 70%;
+            height: 70%;
+            background: #ffb34733;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite reverse;
+            transition: all 0.3s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .alert-text {
+            color: white;
+            font-size: clamp(20px, 2vw, 32px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+        }
+
+        .sub-text {
+            color: #c4e6f0;
+            font-size: clamp(14px, 1.5vw, 24px);
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        /* CANCEL BUTTON */
+        .cancel-btn {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #d32f2f;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 3px solid #ffb86b;
+            box-shadow: 0 8px 0 #8b0000;
+            font-weight: 700;
+            font-size: clamp(16px, 1.5vw, 24px);
+            color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .cancel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #8b0000;
+        }
+
+        .cancel-icon {
+            font-size: clamp(18px, 1.5vw, 28px);
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="route-number-small" id="routeNum">45B</div>
+            <div class="destination-small" id="destination">Kathipara - Broadway</div>
+        </div>
+
+        <!-- MAIN COUNTDOWN -->
+        <div class="countdown-area">
+            <div class="timer-container">
+                <div class="timer" id="timer">04:32</div>
+            </div>
+
+            <!-- PROGRESS BAR -->
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-fill" id="progressFill" style="width: 65%"></div>
+                </div>
+                <div class="progress-labels">
+                    <span>GREEN</span>
+                    <span>YELLOW</span>
+                    <span>RED</span>
+                </div>
+            </div>
+
+            <!-- AMBIENT AREA -->
+            <div class="ambient-area">
+                <div class="glowing-ring">
+                    <div class="ring-inner"></div>
+                </div>
+                <div class="alert-text">Alert Active</div>
+                <div class="sub-text">You will be notified</div>
+            </div>
+        </div>
+
+        <!-- CANCEL BUTTON -->
+        <button class="cancel-btn" id="cancelBtn">
+            <span class="cancel-icon">✕</span>
+            <span>CANCEL ALERT</span>
+        </button>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // GLOBAL ACCESSIBILITY MANAGER
+            // This code applies settings from localStorage
+            // ============================================
+            
+            function applyAccessibilitySettings() {
+                const highContrast = localStorage.getItem('highContrast') === 'true';
+                const autoAudio = localStorage.getItem('autoAudio') === 'true';
+                const vibrationAlert = localStorage.getItem('vibrationAlert') === 'true';
+                
+                // Apply high contrast to body
+                if (highContrast) {
+                    document.body.classList.add('high-contrast-mode');
+                } else {
+                    document.body.classList.remove('high-contrast-mode');
+                }
+                
+                // Store settings as data attributes
+                document.body.setAttribute('data-audio-mode', autoAudio ? 'on' : 'off');
+                document.body.setAttribute('data-vibration-mode', vibrationAlert ? 'on' : 'off');
+                
+                console.log('Accessibility applied - High Contrast:', highContrast);
+            }
+            
+            // Apply settings immediately
+            applyAccessibilitySettings();
+            
+            // Listen for changes from other tabs
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'highContrast' || e.key === 'autoAudio' || e.key === 'vibrationAlert') {
+                    applyAccessibilitySettings();
+                }
+            });
+            
+            // ============================================
+            // ETA ALERT FUNCTIONALITY
+            // ============================================
+            
+            // Load route info from sessionStorage
+            function loadRouteInfo() {
+                const stored = sessionStorage.getItem('selectedRoute');
+                if (stored) {
+                    const route = JSON.parse(stored);
+                    document.getElementById('routeNum').textContent = route.num;
+                    document.getElementById('destination').textContent = route.name;
+                    
+                    // Store current route
+                    sessionStorage.setItem('currentRouteNum', route.num);
+                    
+                    // Announce route if audio mode is on
+                    if (localStorage.getItem('autoAudio') === 'true' && 'speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(`Alert active for route ${route.num} to ${route.dest}. Arriving in 4 minutes 32 seconds.`);
+                        speechSynthesis.speak(utterance);
+                    }
+                    
+                    // Vibrate if enabled
+                    if (localStorage.getItem('vibrationAlert') === 'true' && 'vibrate' in navigator) {
+                        navigator.vibrate(100); // Short vibration to indicate alert started
+                    }
+                    
+                    return route;
+                }
+                return null;
+            }
+
+            // Countdown timer
+            let minutes = 4;
+            let seconds = 32;
+            let totalSeconds = minutes * 60 + seconds;
+            let countdownInterval;
+            
+            function updateTimer() {
+                if (seconds === 0) {
+                    if (minutes === 0) {
+                        document.getElementById('timer').textContent = '00:00';
+                        document.getElementById('progressFill').style.width = '0%';
+                        document.querySelector('.alert-text').textContent = 'BUS ARRIVED';
+                        
+                        // Bus arrived - trigger all accessibility features
+                        if (localStorage.getItem('autoAudio') === 'true' && 'speechSynthesis' in window) {
+                            const utterance = new SpeechSynthesisUtterance('Bus has arrived!');
+                            speechSynthesis.speak(utterance);
+                        }
+                        
+                        if (localStorage.getItem('vibrationAlert') === 'true' && 'vibrate' in navigator) {
+                            // Long vibration pattern for arrival
+                            navigator.vibrate([500, 200, 500, 200, 500]);
+                        }
+                        
+                        clearInterval(countdownInterval);
+                        return;
+                    }
+                    minutes--;
+                    seconds = 59;
+                } else {
+                    seconds--;
+                }
+                
+                const timeString = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('timer').textContent = timeString;
+                
+                const remainingSeconds = minutes * 60 + seconds;
+                const progressPercent = (remainingSeconds / totalSeconds) * 100;
+                document.getElementById('progressFill').style.width = `${progressPercent}%`;
+                
+                // Change color based on time
+                const progressFill = document.getElementById('progressFill');
+                if (remainingSeconds < 60) {
+                    progressFill.style.background = 'linear-gradient(90deg, #f44336, #ff8a80)';
+                } else if (remainingSeconds < 120) {
+                    progressFill.style.background = 'linear-gradient(90deg, #ffc107, #ffb74d)';
+                } else {
+                    progressFill.style.background = 'linear-gradient(90deg, #4caf50, #81c784)';
+                }
+                
+                // Announce at certain intervals if audio mode is on
+                if (localStorage.getItem('autoAudio') === 'true' && 'speechSynthesis' in window) {
+                    // Announce at 2 minutes, 1 minute, 30 seconds
+                    if (remainingSeconds === 120) {
+                        const utterance = new SpeechSynthesisUtterance('2 minutes remaining');
+                        speechSynthesis.speak(utterance);
+                    } else if (remainingSeconds === 60) {
+                        const utterance = new SpeechSynthesisUtterance('1 minute remaining');
+                        speechSynthesis.speak(utterance);
+                    } else if (remainingSeconds === 30) {
+                        const utterance = new SpeechSynthesisUtterance('30 seconds');
+                        speechSynthesis.speak(utterance);
+                    } else if (remainingSeconds === 10) {
+                        const utterance = new SpeechSynthesisUtterance('10 seconds');
+                        speechSynthesis.speak(utterance);
+                    }
+                }
+            }
+
+            // Start countdown
+            function startCountdown() {
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                }
+                countdownInterval = setInterval(updateTimer, 1000);
+            }
+
+            function cancelAlert() {
+                clearInterval(countdownInterval);
+                
+                // Vibration feedback if enabled
+                if (localStorage.getItem('vibrationAlert') === 'true' && 'vibrate' in navigator) {
+                    navigator.vibrate(50);
+                }
+                
+                if (confirm('Cancel arrival alert?')) {
+                    window.location.href = 'route-selection.html';
+                } else {
+                    startCountdown(); // Resume countdown if cancelled
+                }
+            }
+
+            // Initialize
+            const route = loadRouteInfo();
+            startCountdown();
+
+            // Set up cancel button
+            document.getElementById('cancelBtn').addEventListener('click', cancelAlert);
+
+            // Clean up on page unload
+            window.addEventListener('beforeunload', function() {
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                }
+            });
+            
+            // Test function for debugging
+            window.testContrast = function() {
+                if (document.body.classList.contains('high-contrast-mode')) {
+                    document.body.classList.remove('high-contrast-mode');
+                    localStorage.setItem('highContrast', 'false');
+                } else {
+                    document.body.classList.add('high-contrast-mode');
+                    localStorage.setItem('highContrast', 'true');
+                }
+            };
+            
+            console.log('✅ ETA Alert page ready');
+            console.log('Current high contrast mode:', localStorage.getItem('highContrast'));
+            console.log('Audio mode:', localStorage.getItem('autoAudio'));
+            console.log('Vibration mode:', localStorage.getItem('vibrationAlert'));
+        })();
+    </script>
+</body>
+</html>

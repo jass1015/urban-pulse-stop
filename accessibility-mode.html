@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN PULSE · Accessibility</title>
+    <style>
+        /* === global / reset === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a4b5c;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            transition: background 0.3s;
+        }
+
+        /* Global high contrast styles - these will apply when body has the class */
+        body.high-contrast-mode {
+            background: black !important;
+        }
+        
+        body.high-contrast-mode .container {
+            border-color: yellow !important;
+            background: #1a1a1a !important;
+        }
+        
+        body.high-contrast-mode .title,
+        body.high-contrast-mode .desc,
+        body.high-contrast-mode .card-title,
+        body.high-contrast-mode .preview-title {
+            color: yellow !important;
+            text-shadow: 2px 2px 0 black !important;
+        }
+        
+        body.high-contrast-mode .toggle-card,
+        body.high-contrast-mode .preview-section {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .card-desc {
+            color: white !important;
+        }
+        
+        body.high-contrast-mode .card-icon {
+            background: black !important;
+            border-color: yellow !important;
+        }
+        
+        body.high-contrast-mode .toggle-switch {
+            border-color: yellow !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 92vh;
+            background: #1e5a6d;
+            border-radius: 40px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 30px #052d36;
+            border: 2px solid #7fd1e0;
+            transition: all 0.3s;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .title {
+            color: white;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 800;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0 #052d36;
+            margin-bottom: 5px;
+        }
+
+        .desc {
+            color: #c4e6f0;
+            font-size: clamp(14px, 2.5vw, 20px);
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .toggle-card {
+            background: #0f4a59;
+            border-radius: 30px;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 2px solid #ffb347;
+            box-shadow: 0 6px 10px #052d36;
+            cursor: pointer;
+            transition: 0.1s background;
+        }
+        .toggle-card:active { background: #0d3f4b; }
+
+        .card-icon {
+            background: #1e5a6d;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border: 2px solid #ffb347;
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title {
+            color: white;
+            font-size: clamp(18px, 3vw, 24px);
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            color: #c4e6f0;
+            font-size: clamp(12px, 2vw, 16px);
+        }
+
+        .toggle-switch {
+            width: 75px;
+            height: 38px;
+            background: #1e5a6d;
+            border-radius: 40px;
+            border: 2px solid #ffb347;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .toggle-switch.active {
+            background: #4caf50;
+        }
+
+        .toggle-knob {
+            width: 34px;
+            height: 34px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.2s ease;
+            pointer-events: none;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            left: 39px;
+        }
+
+        .preview-section {
+            background: #0f4a59;
+            border-radius: 30px;
+            padding: 20px;
+            border: 2px solid #ffb347;
+            margin-top: 10px;
+        }
+
+        .preview-title {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .preview-card {
+            background: #1e5a6d;
+            border-radius: 20px;
+            padding: 18px;
+            border-left: 10px solid #ffb347;
+            transition: all 0.3s;
+        }
+
+        .preview-card.high-contrast {
+            background: black !important;
+            border-left-color: yellow !important;
+        }
+        .preview-card.high-contrast .preview-route {
+            color: yellow !important;
+        }
+        .preview-card.high-contrast .preview-dest {
+            color: white !important;
+        }
+        .preview-card.high-contrast .preview-time {
+            background: yellow !important;
+            color: black !important;
+            border-color: yellow !important;
+        }
+
+        .preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preview-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-route {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .preview-dest {
+            font-size: 18px;
+            color: #c4e6f0;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .preview-time {
+            font-size: 24px;
+            font-weight: 800;
+            background: black;
+            color: #9eff9e;
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 2px solid #5f9ea0;
+        }
+
+        .bottom-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .apply-btn {
+            flex: 2;
+            background: #4caf50;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 2px solid #ffb86b;
+            box-shadow: 0 6px 0 #2e7d32;
+            font-weight: 800;
+            font-size: clamp(18px, 3vw, 24px);
+            color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.1s ease;
+        }
+        .apply-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #2e7d32; }
+
+        .back-btn {
+            flex: 1;
+            background: #0f4a59;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 2px solid #ffb347;
+            box-shadow: 0 6px 0 #052d36;
+            font-weight: 700;
+            font-size: clamp(16px, 2.5vw, 22px);
+            color: white;
+            text-decoration: none;
+            transition: 0.1s ease;
+        }
+        .back-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #052d36; }
+
+        @media (max-width: 600px) {
+            .container { padding: 18px; }
+            .toggle-card { padding: 15px; gap: 12px; }
+            .card-icon { width: 50px; height: 50px; font-size: 24px; }
+            .toggle-switch { width: 65px; height: 34px; }
+            .toggle-knob { width: 30px; height: 30px; }
+            .toggle-switch.active .toggle-knob { left: 33px; }
+            .bottom-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">Accessibility Settings</div>
+            <div class="desc">Customize interaction for easier use</div>
+        </div>
+
+        <div class="main-content">
+            <!-- HIGH CONTRAST MODE -->
+            <div class="toggle-card" data-index="0">
+                <div class="card-icon">👁️</div>
+                <div class="card-content">
+                    <div class="card-title">HIGH CONTRAST MODE</div>
+                    <div class="card-desc">Black & yellow for better visibility</div>
+                </div>
+                <div class="toggle-switch" id="contrastToggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+
+            <!-- AUTO AUDIO READ -->
+            <div class="toggle-card" data-index="1">
+                <div class="card-icon">🔊</div>
+                <div class="card-content">
+                    <div class="card-title">AUTO AUDIO READ</div>
+                    <div class="card-desc">Announces arrivals automatically</div>
+                </div>
+                <div class="toggle-switch" id="audioToggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+
+            <!-- VIBRATION ALERT MODE -->
+            <div class="toggle-card" data-index="2">
+                <div class="card-icon">📳</div>
+                <div class="card-content">
+                    <div class="card-title">VIBRATION ALERT MODE</div>
+                    <div class="card-desc">Phone vibrates when bus arrives</div>
+                </div>
+                <div class="toggle-switch" id="vibrationToggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+
+            <!-- PREVIEW SECTION -->
+            <div class="preview-section">
+                <div class="preview-title">Live Preview</div>
+                <div class="preview-card" id="previewCard">
+                    <div class="preview-row">
+                        <div class="preview-info">
+                            <span class="preview-route">45B</span>
+                            <span class="preview-dest">Kathipara</span>
+                        </div>
+                        <div class="preview-time">06 MIN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-buttons">
+            <button class="apply-btn" id="applySettingsBtn">
+                <span>✓</span>
+                <span>APPLY SETTINGS</span>
+            </button>
+            
+            <a href="landing.html" class="back-btn" id="backLink">
+                <span>←</span>
+                <span>BACK</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // GLOBAL ACCESSIBILITY MANAGER
+            // This code should be included in EVERY page
+            // ============================================
+            
+            // Function to apply settings to current page
+            function applySettingsToCurrentPage() {
+                // Read settings from localStorage
+                const highContrast = localStorage.getItem('highContrast') === 'true';
+                const autoAudio = localStorage.getItem('autoAudio') === 'true';
+                const vibrationAlert = localStorage.getItem('vibrationAlert') === 'true';
+                
+                // Apply high contrast to body (works on ANY page)
+                if (highContrast) {
+                    document.body.classList.add('high-contrast-mode');
+                } else {
+                    document.body.classList.remove('high-contrast-mode');
+                }
+                
+                // Store settings as data attributes for other scripts to use
+                document.body.setAttribute('data-audio-mode', autoAudio ? 'on' : 'off');
+                document.body.setAttribute('data-vibration-mode', vibrationAlert ? 'on' : 'off');
+                
+                // If this is the accessibility page, update the toggles and preview
+                if (document.getElementById('contrastToggle')) {
+                    const contrastToggle = document.getElementById('contrastToggle');
+                    const audioToggle = document.getElementById('audioToggle');
+                    const vibrationToggle = document.getElementById('vibrationToggle');
+                    const previewCard = document.getElementById('previewCard');
+                    
+                    if (highContrast) {
+                        contrastToggle.classList.add('active');
+                        if (previewCard) previewCard.classList.add('high-contrast');
+                    } else {
+                        contrastToggle.classList.remove('active');
+                        if (previewCard) previewCard.classList.remove('high-contrast');
+                    }
+                    
+                    if (autoAudio) {
+                        audioToggle.classList.add('active');
+                    } else {
+                        audioToggle.classList.remove('active');
+                    }
+                    
+                    if (vibrationAlert) {
+                        vibrationToggle.classList.add('active');
+                    } else {
+                        vibrationToggle.classList.remove('active');
+                    }
+                }
+                
+                // Dispatch global event for any listeners
+                window.dispatchEvent(new CustomEvent('accessibilityUpdated', {
+                    detail: { highContrast, autoAudio, vibrationAlert }
+                }));
+                
+                console.log('✅ Accessibility settings applied to this page', { highContrast, autoAudio, vibrationAlert });
+            }
+            
+            // Initialize: apply settings when page loads
+            applySettingsToCurrentPage();
+            
+            // Listen for settings changes from other tabs/windows
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'highContrast' || e.key === 'autoAudio' || e.key === 'vibrationAlert') {
+                    applySettingsToCurrentPage();
+                }
+            });
+            
+            // ============================================
+            // ACCESSIBILITY PAGE SPECIFIC CODE
+            // Only runs on this page (because elements exist)
+            // ============================================
+            
+            if (document.getElementById('contrastToggle')) {
+                // Toggle functions
+                function toggleContrast() {
+                    const toggle = document.getElementById('contrastToggle');
+                    const previewCard = document.getElementById('previewCard');
+                    toggle.classList.toggle('active');
+                    if (toggle.classList.contains('active')) {
+                        previewCard.classList.add('high-contrast');
+                    } else {
+                        previewCard.classList.remove('high-contrast');
+                    }
+                }
+
+                function toggleAudio() {
+                    document.getElementById('audioToggle').classList.toggle('active');
+                }
+
+                function toggleVibration() {
+                    document.getElementById('vibrationToggle').classList.toggle('active');
+                }
+
+                // Save settings to localStorage and broadcast to ALL pages
+                function saveAndApplyToAllPages() {
+                    const contrast = document.getElementById('contrastToggle').classList.contains('active');
+                    const audio = document.getElementById('audioToggle').classList.contains('active');
+                    const vibration = document.getElementById('vibrationToggle').classList.contains('active');
+                    
+                    // Save to localStorage - this is the key! Other pages read from here
+                    localStorage.setItem('highContrast', contrast);
+                    localStorage.setItem('autoAudio', audio);
+                    localStorage.setItem('vibrationAlert', vibration);
+                    
+                    // Apply to current page immediately
+                    applySettingsToCurrentPage();
+                    
+                    // Show success message
+                    alert('✓ Settings applied to ALL pages!\n\n• High Contrast: ' + (contrast ? 'ON' : 'OFF') + 
+                          '\n• Auto Audio: ' + (audio ? 'ON' : 'OFF') + 
+                          '\n• Vibration Alert: ' + (vibration ? 'ON' : 'OFF'));
+                    
+                    // Optional: Test vibration if supported and enabled
+                    if (vibration && 'vibrate' in navigator) {
+                        navigator.vibrate(200);
+                    }
+                    
+                    // Optional: Test audio if enabled
+                    if (audio && 'speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance('Settings applied to all pages');
+                        speechSynthesis.speak(utterance);
+                    }
+                }
+
+                // Event listeners for toggles
+                document.getElementById('contrastToggle').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleContrast();
+                });
+                
+                document.getElementById('audioToggle').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleAudio();
+                });
+                
+                document.getElementById('vibrationToggle').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleVibration();
+                });
+
+                // Card click listeners
+                document.querySelectorAll('.toggle-card').forEach((card) => {
+                    card.addEventListener('click', (e) => {
+                        if (e.target.classList.contains('toggle-switch') || 
+                            e.target.classList.contains('toggle-knob')) {
+                            return;
+                        }
+                        const idx = card.getAttribute('data-index');
+                        if (idx === '0') toggleContrast();
+                        else if (idx === '1') toggleAudio();
+                        else if (idx === '2') toggleVibration();
+                    });
+                });
+
+                // Apply button click - saves to ALL pages
+                document.getElementById('applySettingsBtn').addEventListener('click', saveAndApplyToAllPages);
+                
+                // Optional: Also save when clicking back button (uncomment if you want)
+                // document.getElementById('backLink').addEventListener('click', function(e) {
+                //     saveAndApplyToAllPages();
+                //     // Allow navigation to proceed
+                // });
+            }
+        })();
+    </script>
+    
+    <!-- Instructions for developers: 
+         Copy the entire <script> section above to EVERY page of your website.
+         Each page will automatically read settings from localStorage and apply them.
+    -->
+    
+    <!-- Demo note: The BACK button links to landing.html - make sure that page also has the same script! -->
+</body>
+</html>
